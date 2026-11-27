@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0D0B10">
+<title>暗面解码 · 你的灵魂七宗罪投射报告</title>
+<style>
+/* ============================================================
+   设计令牌系统 · Design Tokens
+   Dark Editorial & Velvet Gothic
+   ============================================================ */
+:root{
+  --bg:#0D0B10;
+  --bg-panel:rgba(24,20,30,.85);
+  --bg-panel-solid:#18141E;
+  --gold:#D4AF37;
+  --gold-dim:#C5A059;
+  --gold-line:rgba(197,160,89,.42);
+  --crimson:#9E2A3B;
+  --crimson-soft:rgba(158,42,59,.28);
+  --violet:#3A2442;
+  --parchment:#EAE4D7;
+  --muted:#A79C93;
+  --danger:#D9656F;
+
+  --font-serif:'Noto Serif SC','Songti SC','STSong','SimSun',serif;
+  --font-sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+
+  --fs-xs:11px; --fs-sm:13px; --fs-base:14px; --fs-md:16px;
+  --fs-lg:19px; --fs-xl:24px; --fs-2xl:30px; --fs-3xl:38px;
+
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px;
+  --sp-6:24px; --sp-8:32px; --sp-12:48px;
+
+  --shadow-card:0 18px 48px rgba(0,0,0,.55);
+  --shadow-gold:0 0 22px rgba(212,175,55,.18);
+  --t-fast:150ms ease;
+  --t-normal:300ms cubic-bezier(.2,.7,.2,1);
+  --t-slow:600ms cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%}
+body{
+  font-family:var(--font-sans);color:var(--parchment);background:#070609;
+  line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+button,input{font-family:inherit;font-size:16px}
+button{cursor:pointer;border:none;background:none;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.serif{font-family:var(--font-serif)}
+
+.app{
+  position:relative;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;
+  background:
+    radial-gradient(420px 420px at 8% 2%,rgba(158,42,59,.16),transparent 70%),
+    radial-gradient(420px 420px at 100% 30%,rgba(58,36,66,.28),transparent 72%),
+    radial-gradient(460px 460px at -10% 76%,rgba(58,36,66,.22),transparent 72%),
+    radial-gradient(400px 400px at 92% 96%,rgba(158,42,59,.12),transparent 70%),
+    var(--bg);
+  box-shadow:0 0 90px rgba(158,42,59,.08);
+}
+.aura-clip{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.aura{
+  position:absolute;left:-25%;top:4%;width:150%;height:62%;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%,rgba(158,42,59,.18),transparent 62%),
+             radial-gradient(ellipse at 78% 62%,rgba(89,45,110,.16),transparent 60%);
+  animation:breathe 8s ease-in-out infinite alternate;
+}
+@keyframes breathe{from{opacity:.45;transform:scale(.96)}to{opacity:1;transform:scale(1.06)}}
+.app::after{
+  content:"";position:absolute;inset:10px;border:1px solid rgba(197,160,89,.16);
+  border-radius:4px;pointer-events:none;z-index:0;
+}
+.screen{display:none;position:relative;z-index:1;padding:34px 24px 56px;min-height:100vh;min-height:100dvh}
+.screen.active{display:block;animation:screenIn .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}18%{transform:translateX(-8px)}38%{transform:translateX(8px)}58%{transform:translateX(-5px)}78%{transform:translateX(5px)}}
+@keyframes sealPulse{0%,100%{box-shadow:0 0 24px rgba(158,42,59,.24),inset 0 0 22px rgba(158,42,59,.14)}50%{box-shadow:0 0 46px rgba(158,42,59,.42),inset 0 0 30px rgba(158,42,59,.24)}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes flicker{0%,100%{opacity:1}48%{opacity:.72}52%{opacity:.95}}
+
+/* ============ 封面 ============ */
+.cover.active{display:flex;flex-direction:column}
+.eyebrow{text-align:center;font-size:10px;letter-spacing:.34em;color:var(--gold-dim);text-transform:uppercase}
+.ornament{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px auto 6px}
+.ornament::before,.ornament::after{content:"";width:64px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-line))}
+.ornament::after{transform:rotate(180deg)}
+.ornament span{color:var(--gold);font-size:13px;letter-spacing:.22em}
+.cover h1{
+  text-align:center;font-family:var(--font-serif);font-size:40px;line-height:1.34;
+  color:var(--gold);margin:18px 0 6px;font-weight:600;letter-spacing:.07em;
+  text-shadow:0 0 28px rgba(212,175,55,.2);
+}
+.cover h1 em{font-style:normal;color:#E7C86A}
+.cover-sub{text-align:center;font-family:var(--font-serif);font-size:15px;color:var(--parchment);letter-spacing:.15em;margin:0 0 26px;opacity:.92}
+.sigil{position:relative;width:210px;height:210px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center}
+.sigil svg{position:absolute;inset:0;width:100%;height:100%;animation:spinSlow 46s linear infinite}
+.sigil .sigil-core{
+  position:relative;width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--gold-dim);background:radial-gradient(circle at 38% 32%,rgba(158,42,59,.34),rgba(13,11,16,.9) 70%);
+  box-shadow:0 0 30px rgba(158,42,59,.3),inset 0 0 20px rgba(0,0,0,.6);animation:sealPulse 3.6s ease-in-out infinite;
+}
+.sigil .sigil-core span{font-family:var(--font-serif);font-size:44px;color:var(--gold);line-height:1}
+.stat{text-align:center;font-size:12px;color:var(--muted);margin-bottom:14px}
+.stat b{color:var(--parchment);font-family:var(--font-serif);font-size:17px;letter-spacing:.05em}
+.tag-row{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-bottom:auto}
+.tag{font-size:11px;color:var(--gold-dim);border:1px solid var(--gold-line);border-radius:999px;padding:4px 11px;background:rgba(24,20,30,.6)}
+.gate{
+  margin-top:30px;padding:22px 18px 18px;border-radius:14px;border:1px solid var(--gold-line);
+  background:var(--bg-panel);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:var(--shadow-card);
+}
+.gate-label{text-align:center;font-family:var(--font-serif);color:var(--gold);font-size:16px;margin-bottom:12px;letter-spacing:.06em}
+.gate-row{display:flex;gap:8px}
+.gate-input{
+  flex:1;min-width:0;height:50px;border:1px solid var(--gold-line);border-radius:10px;
+  background:rgba(8,7,11,.8);text-align:center;font-size:17px;letter-spacing:.36em;
+  color:var(--parchment);outline:none;transition:border-color var(--t-fast),box-shadow var(--t-fast)
+}
+.gate-input::placeholder{color:#6E625D}
+.gate-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.12)}
+.gate-input.shake{animation:shake .45s ease}
+.gate-btn{
+  height:50px;padding:0 16px;flex:none;border-radius:10px;color:#120D0A;font-size:14px;letter-spacing:.06em;font-weight:600;
+  background:linear-gradient(135deg,#E7C86A,#B8912F);box-shadow:0 8px 22px rgba(212,175,55,.2);transition:transform var(--t-fast)
+}
+.gate-btn:active{transform:scale(.96)}
+.gate-msg{height:20px;text-align:center;font-size:12px;color:var(--danger);margin-top:8px;opacity:0;transition:opacity var(--t-normal)}
+.gate-msg.show{opacity:1}
+.cover-foot{text-align:center;font-size:10px;color:#7E736C;line-height:1.8;margin-top:18px}
+
+/* ============ 答题 ============ */
+.quiz-head{
+  position:sticky;top:-34px;z-index:6;margin:-34px -24px 26px;padding:40px 24px 14px;
+  background:linear-gradient(180deg,rgba(13,11,16,.98) 58%,rgba(13,11,16,.72) 86%,rgba(13,11,16,0));
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.quiz-top{display:flex;align-items:center;justify-content:space-between;min-height:30px}
+.back-btn{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;padding:10px 10px 10px 0}
+.back-btn:disabled{opacity:.25;cursor:default}
+.counter{font-family:var(--font-serif);color:var(--gold);font-size:13px;letter-spacing:.08em}
+.counter strong{font-size:22px;font-weight:600}
+.counter span{color:var(--gold-dim);margin:0 4px}
+.progress{height:3px;border-radius:99px;background:rgba(197,160,89,.16);overflow:hidden;margin-top:12px}
+.progress i{display:block;height:100%;width:7.14%;border-radius:99px;background:linear-gradient(90deg,var(--crimson),var(--gold));transition:width var(--t-normal)}
+.q-body{animation:fadeUp .5s ease both}
+.q-focus{display:inline-flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.16em;color:var(--gold-dim);border:1px solid var(--gold-line);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.q-index{font-family:var(--font-serif);font-size:11px;letter-spacing:.3em;color:var(--gold-dim);margin-bottom:8px}
+.q-text{font-family:var(--font-serif);font-size:21px;line-height:1.65;color:var(--parchment);margin:0 0 20px;font-weight:600}
+.opt{
+  display:flex;gap:13px;width:100%;text-align:left;align-items:flex-start;padding:15px 16px;margin-bottom:12px;
+  border:1px solid rgba(197,160,89,.3);border-radius:12px;background:rgba(24,20,30,.72);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:14px;line-height:1.7;
+  transition:transform var(--t-fast),border-color var(--t-fast),background var(--t-fast),box-shadow var(--t-fast);
+  min-height:56px;
+}
+.opt:active{transform:scale(.985)}
+.opt .letter{
+  flex:none;width:26px;height:26px;border-radius:50%;border:1px solid rgba(197,160,89,.5);color:var(--gold);
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:12px;margin-top:2px;transition:var(--t-fast)
+}
+.opt:hover{border-color:rgba(197,160,89,.55)}
+.opt.selected{border-color:var(--crimson);background:rgba(158,42,59,.16);box-shadow:inset 0 0 24px rgba(158,42,59,.12)}
+.opt.selected .letter{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.q-hint{font-size:11px;color:#83776F;text-align:center;margin-top:18px;letter-spacing:.08em}
+
+/* ============ 演算加载 ============ */
+.loading.active{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:100vh;min-height:100dvh}
+.load-sigil{position:relative;width:186px;height:186px;margin-bottom:34px;display:flex;align-items:center;justify-content:center}
+.load-sigil .ring{position:absolute;inset:0;border:1px solid rgba(197,160,89,.3);border-radius:50%;border-top-color:var(--crimson);animation:spinSlow 3.2s linear infinite}
+.load-sigil .ring.r2{inset:22px;border-color:rgba(158,42,59,.24);border-bottom-color:var(--gold);animation:spinSlow 2.3s linear infinite reverse}
+.load-sigil .ring.r3{inset:48px;border-color:rgba(197,160,89,.2);border-left-color:var(--gold);animation:spinSlow 1.7s linear infinite}
+.load-sigil .core{position:absolute;inset:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,#9E2A3B,#2A0F18);border:1px solid rgba(212,175,55,.6);animation:sealPulse 2s ease-in-out infinite}
+.load-sigil .core span{font-family:var(--font-serif);font-size:20px;color:var(--gold)}
+.load-title{font-family:var(--font-serif);font-size:19px;color:var(--gold);margin:0 0 10px;line-height:1.6}
+.load-desc{font-size:12px;color:var(--muted);letter-spacing:.06em;margin-bottom:28px}
+.load-step{font-family:var(--font-serif);font-size:14px;color:var(--parchment);min-height:26px;transition:opacity var(--t-normal);animation:flicker 1.4s ease-in-out infinite}
+.load-bar{width:100%;max-width:300px;height:3px;border-radius:99px;background:rgba(197,160,89,.16);overflow:hidden;margin:20px 0 12px}
+.load-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--crimson),var(--gold));border-radius:99px;transition:width 3s linear}
+.load-pct{font-size:11px;color:var(--gold-dim);letter-spacing:.22em}
+
+/* ============ 报告 ============ */
+.seal-head{text-align:center;padding-top:4px}
+.seal-roman{font-family:var(--font-serif);font-size:13px;letter-spacing:.4em;color:var(--gold-dim)}
+.seal-stamp{
+  width:106px;height:106px;margin:12px auto 14px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  border:2px solid var(--gold-dim);background:radial-gradient(circle at 40% 32%,rgba(158,42,59,.5),rgba(13,11,16,.95) 68%);
+  box-shadow:0 0 34px rgba(158,42,59,.34),inset 0 0 26px rgba(0,0,0,.6);animation:sealPulse 3.4s ease-in-out infinite;
+}
+.seal-stamp::before{content:"";position:absolute;inset:6px;border:1px solid rgba(212,175,55,.5);border-radius:50%}
+.seal-stamp span{font-family:var(--font-serif);font-size:44px;color:var(--gold);line-height:1;text-shadow:0 0 18px rgba(212,175,55,.4)}
+.seal-eyebrow{font-size:10px;letter-spacing:.3em;color:var(--muted)}
+.seal-name{font-family:var(--font-serif);font-size:27px;line-height:1.45;color:var(--gold);font-weight:600;margin:8px 0 4px;letter-spacing:.04em}
+.seal-en{font-size:10px;letter-spacing:.32em;color:var(--gold-dim);margin-bottom:12px}
+.seal-tagline{font-family:var(--font-serif);font-size:14px;color:var(--parchment);margin:0 auto 18px;max-width:330px;line-height:1.85;opacity:.9}
+.sub-sin{display:inline-block;font-size:12px;color:var(--danger);border:1px solid rgba(158,42,59,.6);border-radius:999px;padding:5px 14px;background:rgba(158,42,59,.12);margin-bottom:22px}
+.balance{margin-bottom:20px}
+.balance-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.balance-row span:first-child{width:82px;flex:none;font-size:12px;color:var(--parchment)}
+.balance-track{flex:1;height:8px;border-radius:99px;background:rgba(197,160,89,.13);overflow:hidden}
+.balance-fill{height:100%;width:0;border-radius:99px;transition:width 1.2s var(--t-normal)}
+.balance-fill.restrain{background:linear-gradient(90deg,#8E7A53,#D4AF37)}
+.balance-fill.descent{background:linear-gradient(90deg,#9E2A3B,#D9656F)}
+.balance-row b{width:40px;text-align:right;font-family:var(--font-serif);font-size:13px;color:var(--gold)}
+.card{
+  position:relative;padding:20px 18px;margin-bottom:14px;border-radius:14px;border:1px solid var(--gold-line);
+  background:var(--bg-panel);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:var(--shadow-card);animation:fadeUp .6s ease both
+}
+.card:nth-of-type(2){animation-delay:.05s}.card:nth-of-type(3){animation-delay:.1s}
+.card:nth-of-type(4){animation-delay:.15s}.card:nth-of-type(5){animation-delay:.2s}
+.sec-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sec-head span{font-family:var(--font-serif);font-size:11px;color:var(--gold-dim);letter-spacing:.12em;border-right:1px solid var(--gold-line);padding-right:10px}
+.sec-head h3{font-family:var(--font-serif);font-size:16px;color:var(--gold);margin:0;font-weight:600;letter-spacing:.04em}
+.card p{margin:0;font-size:13.5px;line-height:1.92;color:var(--parchment);text-align:justify;opacity:.92}
+.radar-wrap{display:flex;justify-content:center}
+.radar-wrap svg{width:100%;max-width:340px;height:auto;overflow:visible}
+.lie-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.lie-badge{font-size:10px;letter-spacing:.18em;color:var(--danger);border:1px solid rgba(158,42,59,.5);border-radius:99px;padding:3px 10px}
+.lie-time{font-family:var(--font-serif);font-size:13px;color:var(--gold)}
+.lie-question{font-family:var(--font-serif);font-size:14px;line-height:1.8;color:var(--parchment);padding:10px 12px;border-left:2px solid var(--crimson);background:rgba(158,42,59,.08);margin-bottom:12px}
+.lie-sin{font-size:12px;color:var(--gold);margin-bottom:6px;letter-spacing:.06em}
+.quote-card{
+  margin:18px 0 20px;padding:26px 22px;border-radius:14px;text-align:center;position:relative;
+  background:linear-gradient(145deg,rgba(24,14,20,.96),rgba(40,18,26,.94));
+  border:1px solid rgba(197,160,89,.6);box-shadow:0 16px 40px rgba(0,0,0,.5)
+}
+.quote-card::before,.quote-card::after{content:"";position:absolute;width:20px;height:20px;border:1px solid rgba(212,175,55,.55)}
+.quote-card::before{top:9px;left:9px;border-right:none;border-bottom:none}
+.quote-card::after{bottom:9px;right:9px;border-left:none;border-top:none}
+.quote-latin{font-family:var(--font-serif);font-size:12px;letter-spacing:.1em;color:var(--gold-dim);margin-bottom:12px}
+.quote-cn{font-family:var(--font-serif);font-size:17px;line-height:1.85;color:var(--parchment);margin:0}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.btn-primary,.btn-ghost{width:100%;min-height:52px;border-radius:11px;font-size:15px;letter-spacing:.06em;transition:transform var(--t-fast)}
+.btn-primary{color:#120D0A;font-weight:600;background:linear-gradient(135deg,#E7C86A,#B8912F);box-shadow:0 10px 26px rgba(212,175,55,.2)}
+.btn-primary:active{transform:scale(.98)}
+.btn-ghost{color:var(--gold);border:1px solid var(--gold-line);background:rgba(24,20,30,.6)}
+.btn-ghost:active{transform:scale(.98)}
+.disclaimer{font-size:10px;color:#7E736C;line-height:1.8;text-align:center;margin-top:18px;padding:0 8px}
+
+/* ============ 海报弹窗 ============ */
+.modal{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,3,6,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.modal.show{display:flex;animation:fadeUp .3s ease both}
+.modal-inner{width:100%;max-width:380px;background:var(--bg-panel-solid);border:1px solid var(--gold-line);border-radius:14px;padding:14px;box-shadow:0 26px 70px rgba(0,0,0,.7);max-height:94vh;max-height:94dvh;overflow-y:auto}
+.modal-title{font-family:var(--font-serif);color:var(--gold);font-size:16px;text-align:center;margin:2px 0 4px}
+.modal-hint{text-align:center;font-size:11px;color:var(--muted);margin-bottom:10px}
+.poster-img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.modal-actions{display:flex;gap:10px;margin-top:12px}
+.modal-actions a,.modal-actions button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:13px;text-decoration:none}
+.modal-actions a{background:linear-gradient(135deg,#E7C86A,#B8912F);color:#120D0A;font-weight:600}
+.modal-actions button{border:1px solid var(--gold-line);color:var(--gold)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="aura-clip" aria-hidden="true"><div class="aura"></div></div>
+
+<!-- 机制 1：暗金封印门禁 -->
+<section id="cover" class="screen cover active">
+  <div class="eyebrow">Shadow Decode · Archetype Report</div>
+  <div class="ornament"><span>✦ VII ✦</span></div>
+  <h1 class="serif">暗面解码<br><em>灵魂七宗罪</em></h1>
+  <p class="cover-sub">你的潜意识欲望投射报告</p>
+  <div class="sigil">
+    <svg viewBox="0 0 210 210" aria-hidden="true">
+      <defs><linearGradient id="sigilGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D4AF37"/><stop offset="1" stop-color="#9E2A3B"/></linearGradient></defs>
+      <polygon points="105,12 178,58 178,152 105,198 32,152 32,58" fill="none" stroke="url(#sigilGold)" stroke-width="1" opacity=".65"/>
+      <polygon points="105,30 163,67 163,143 105,180 47,143 47,67" fill="none" stroke="#C5A059" stroke-width="1" opacity=".5"/>
+      <circle cx="105" cy="105" r="88" fill="none" stroke="#C5A059" stroke-width="1" opacity=".35" stroke-dasharray="3 7"/>
+      <circle cx="105" cy="17" r="3" fill="#D4AF37"/><circle cx="193" cy="105" r="3" fill="#9E2A3B"/><circle cx="17" cy="105" r="3" fill="#9E2A3B"/>
+    </svg>
+    <div class="sigil-core"><span>罪</span></div>
+  </div>
+  <div class="stat">已有 <b id="liveCount">24,819</b> 人直面内心阴影</div>
+  <div class="tag-row">
+    <span class="tag">#荣格阴影人格</span><span class="tag">#道德两难博弈</span><span class="tag">#潜意识欲望投射</span>
+  </div>
+  <div class="gate">
+    <div class="gate-label serif">输入密钥揭开封印</div>
+    <div class="gate-row">
+      <input id="pwdInput" class="gate-input" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="•••••" aria-label="封印密钥">
+      <button id="pwdBtn" class="gate-btn">揭开封印</button>
+    </div>
+    <div id="pwdMsg" class="gate-msg" role="alert">密钥无效，封印未解除</div>
+  </div>
+  <div class="cover-foot">本报告基于深度心理学与道德决策模型构建，用于自我觉察的趣味参考<br>不构成临床诊断，也不对任何现实行为作价值审判</div>
+</section>
+
+<!-- 机制 2：14 道道德两难 + 犹豫度捕捉 -->
+<section id="quiz" class="screen">
+  <div class="quiz-head">
+    <div class="quiz-top">
+      <button id="backBtn" class="back-btn" disabled>‹ 返回上一题</button>
+      <div class="counter"><strong id="curNum">01</strong><span>/</span>14</div>
+    </div>
+    <div class="progress"><i id="progressFill"></i></div>
+  </div>
+  <div id="qBody" class="q-body"></div>
+  <div class="q-hint">凭第一直觉选择 · 系统会记录你的犹豫时长</div>
+</section>
+
+<!-- 仪式感加载 -->
+<section id="loading" class="screen loading">
+  <div class="load-sigil">
+    <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
+    <div class="core"><span class="serif">影</span></div>
+  </div>
+  <h2 class="load-title">潜意识阴影图谱演算与<br>微反应测谎分析中…</h2>
+  <div class="load-desc">正在将 14 组道德决策映射至七维欲望模型</div>
+  <div id="loadStep" class="load-step">正在提取你的防御性应答模式…</div>
+  <div class="load-bar"><i id="loadFill"></i></div>
+  <div id="loadPct" class="load-pct">00%</div>
+</section>
+
+<!-- 机制 3：双轨判定报告 -->
+<section id="report" class="screen"></section>
+</div>
+
+<!-- 机制 4：塔罗海报 -->
+<div id="posterModal" class="modal">
+  <div class="modal-inner">
+    <div class="modal-title serif">你的灵魂罪状海报</div>
+    <div class="modal-hint">手机端长按图片即可保存到相册</div>
+    <img id="posterImg" class="poster-img" alt="暗黑塔罗风灵魂罪状海报">
+    <div class="modal-actions">
+      <a id="posterDownload" href="#" download="我的灵魂罪状海报.png">下载海报</a>
+      <button id="posterClose">返回报告</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==================== 可维护常量区 ==================== */
+const VALID_PASSWORDS = ["33336"];
+const SESSION_KEY = "shadow_unlocked_v1";
+const ANSWERS_KEY = "shadow_answers_v1";
+const TIMES_KEY   = "shadow_times_v1";
+const RESULT_KEY  = "shadow_result_v1";
+
+/* ==================== 七宗罪原型定义 ==================== */
+const SINS = [
+  {
+    key:'pr', name:'傲慢', en:'PRIDE', roman:'I', mark:'♛',
+    archetype:'孤独的加冕者',
+    tagline:'你把王冠戴得很轻，轻到没人发现它其实是锁。',
+    blindText:'面对「被质疑专业能力」的画面时，你的指尖比表情诚实。理智告诉你解释一句就够了，但身体已经进入备战状态——你真正害怕的不是输，是被看穿你并不永远正确。',
+    mask:'你的傲慢很少长成颐指气使的样子，它更像一层透明的玻璃罩：你站在里面，看得清每个人的漏洞，却不允许自己被同样地审视。你把「独立清醒」当成勋章，把「不麻烦别人」当成优越感的通行证。别人眼中你冷静、有分寸、难以接近，而你自己知道，那只是因为你习惯把需要藏起来，仿佛一旦开口，王冠就会滑落。你擅长在混乱里保持体面，也擅长用一句轻描淡写的总结，把别人激烈的情绪降级为「不成熟」。最隐蔽的是，你会对那些依赖你的人产生轻微的轻视——不是恶意，而是一种几乎无法察觉的、向上比较的惯性。你不是不爱，你只是更爱那个永远掌控局面的自己。这份欲望披着自律的外衣，如此合身，以至于你常常说服自己：这不是傲慢，这只是清醒。可每当有人不按你的逻辑出牌，你内心的法庭就会立刻开庭，而你是唯一的法官。',
+    weakness:'在亲密关系里，你习惯先退半步：先不表态、先不给承诺、先观察对方会不会自己补上缺口。你把「我不需要」说得太熟练，以至于伴侣逐渐不敢靠近，最后你用对方的疏远证明了自己的判断——看，果然不能依赖任何人。冷战对你而言不是惩罚，而是一种维持秩序的手段，你用沉默重新夺回关系里的制高点。在职场上，你极强的判断力会变成一把双刃剑：你能一眼看出方案的问题，却很难容忍别人用笨办法走到同一个结论。你不愿意分享功劳，因为那意味着承认他人的存在不可替代；你也不愿示弱求助，因为那等于把王冠暂时摘下。久而久之，你被贴上「难合作」的标签，而你在听到评价的那一刻，只会觉得他们不够懂你。',
+    redemption:'阴影即天赋：你的傲慢底层是极强的秩序感与自我校准能力。把它从「我比别人正确」转向「我愿意承担判断的代价」，它就变成可靠的决策力。练习一件小事：每周主动承认一次「我可能错了」，并且不追加解释。你会惊讶地发现，卸下王冠的那一刻，别人才真正开始信任你。把优越感改造成标准为把审视他人的目光收回自己身上，把「不被看见」的恐惧转化为「可以被看见」的勇气。当你允许自己有缺口，玻璃罩才会变成一扇窗。',
+    quoteLatin:'Omnia in numeris sita sunt.',
+    quoteCn:'万物皆立于尺度之中——包括你自以为完美的那一部分。'
+  },
+  {
+    key:'en', name:'嫉妒', en:'ENVY', roman:'II', mark:'◈',
+    archetype:'无冕的暗影观察者',
+    tagline:'你不是想要他的东西，你是想要那个东西证明你也不差。',
+    blindText:'当题目出现「他人获得你曾渴望的位置」时，你的犹豫格外明显。你会在心里迅速列出对方并不比你强的证据，又立刻为这种比较感到羞耻。这份卡顿不是恶意，而是你与自己体面形象之间的一次短暂失联。',
+    mask:'你的嫉妒从不表现为赤裸的争夺，它更像一种高精度的雷达：别人说话时你微笑着，注意力却已经完成了三次横向比较。你擅长捕捉别人语气里的优越、履历里的漏洞、关系里的不对等，然后把这些碎片拼成一个隐秘的结论——凭什么是他。你很少承认自己在嫉妒，因为嫉妒显得太小气、太不体面，于是你给它换了很多名字：叫「不服气」，叫「我只是要求更高」，叫「我在做客观分析」。夜深时你会反复刷某个人的动态，一边看一边皱眉，看完又恨自己为什么要看。你真正匮乏的从来不是那件东西，而是一个可以安放自我价值的稳定坐标。你把别人当成标尺，久了就忘记自己原本的刻度。最疲惫的是，你连祝福别人的那一刻都在消耗自己，因为你的内心账本永远在自动记账。',
+    weakness:'在亲密关系里，你会不自觉地把伴侣的过去、前任、社交圈当成参照系，用隐秘的比较来测量自己被爱的程度。你可能不会明说，但你会反复试探：他记得谁的生日、他曾经为谁做过什么。这种试探让你显得冷漠或挑剔，而对方感受到的是一种无法解释的被审判感。在职场里，你对同事的晋升异常敏感，表面恭喜，内心却在几天内完成了一整套归因分析。你不容易直接争取资源，因为你害怕争取本身暴露了「我想要」——那等于承认自己不在高位。于是你选择观望、暗示、等待别人主动发现你的委屈。可现实是，资源不会流向最沉默的人。你的能力往往是真的，只是被比较消耗的精力，让它没有机会被完整看见。',
+    redemption:'阴影即天赋：嫉妒是最精准的自我定位信号，它准确指向你真正想要却不敢承认的东西。把它从「凭什么是他」改写为「我也想要，那我下一步做什么」，它就变成迭代引擎。练习把每一次比较写成一条具体的行动项，而不是一段情绪分析。当你停止用别人的成果惩罚自己，你会发现那些让你难受的人，其实是你尚未展开的可能性的预告片。嫉妒的反面不是满足，是行动。',
+    quoteLatin:'Invidia est vera sui ipsius mensura.',
+    quoteCn:'嫉妒是自我最诚实的尺——量别人，不如量自己还能走多远。'
+  },
+  {
+    key:'wr', name:'暴怒', en:'WRATH', roman:'III', mark:'⚔',
+    archetype:'焚尽的审判者',
+    tagline:'你压了很久的火，最后烧掉的都是离你最近的东西。',
+    blindText:'在「公开被羞辱」与「不公无人发声」的场景里，你的犹豫呈现典型的拉扯：一个声音要你立刻反击，另一个声音提醒你后果。你思考的不是该不该生气，而是生气之后要付出多大代价——这说明你的怒火从来不是失控，而是被严格管控过的选择。',
+    mask:'你给人的印象通常是克制甚至温和的，直到某一天，一件在别人看来不大的事让你突然爆发。那一刻的你不像一个失控的人，更像一个终于不必再解释的审判者。你的暴怒很少来自当下的冒犯，它来自长期积压的「我已经忍了很多次」——那些没说出口的不满、被消化的委屈、被你自己判定为「算了」的边界入侵，全都在某个瞬间连本带利地回来。你擅长把怒火包装成正义：我不是为了自己，我是因为这件事不对。这句话有时是真的，有时只是让报复显得体面的修辞。爆发之后你常常后悔，但很少道歉，因为你心底仍觉得那次爆发是诚实的。你对「虚伪的平静」极度不耐受，宁愿撕裂也不愿继续扮演没事的人。这份欲望让你活得很有力量，也让你身边的人始终不知道下一根引线在哪里。',
+    weakness:'在亲密关系里，你的怒气往往以冷处理的形式出现：不是大吵，而是突然的沉默、缩短的回复、被撤走的温柔。你期待对方主动察觉并修复，但多数人只读到了危险信号，然后选择远离。你把这种远离再次解读为「果然没人真正在乎我」，于是下一次爆发来得更早。在职场上，你极强的原则感会把你推向正面冲突，你能在会议上精准指出问题，却常常忽略被当众驳回的人会记很久。你的决断力是真的，威慑力也是真的，但它们会让你被归入「不好管」的那一类。真正的问题是：你把所有情绪都存成一笔账，却从不检查账本是否已经过时。',
+    redemption:'阴影即天赋：暴怒的底层是极强的边界感与对不公的敏锐嗅觉。把它从「我要让你付出代价」转向「我要在伤害发生前说出边界」，它就变成保护力。练习在情绪到达七分时开口，而不是等到十分。写下一句固定句式：「这件事让我不舒服，我需要……」——把审判改成陈述。你会发现，愤怒不必焚烧才能证明它存在，清晰的边界比爆发的火焰更持久。学会在平静时表达怒意，是你最难也最值得完成的一次自我训练。',
+    quoteLatin:'Ira viri misericordiam non operatur.',
+    quoteCn:'怒火从不遮蔽慈悲，它只是替你说出了迟迟未说的边界。'
+  },
+  {
+    key:'sl', name:'懒惰', en:'SLOTH', roman:'IV', mark:'◐',
+    archetype:'虚无的隐居者',
+    tagline:'你不是没力气，你是悄悄把所有意义都调成了静音。',
+    blindText:'当题目给出「可以什么都不做的三天假期」时，你的停顿很有意味。你一边向往彻底抽离，一边又立刻想到待办清单。这说明你所谓的「懒」并非不想行动，而是你在用撤退保护自己免于再次失望——你不是停止奔跑，是不愿再跑向一个不确定的终点。',
+    mask:'你的懒惰被包装得非常体面：叫「低欲望」，叫「松弛感」，叫「我只是不想内耗」。你确实擅长停下来，擅长在所有人加速时保持一种近乎优雅的静止。但只有你知道，那种静止并不总是安宁，有时它是一种温柔的瘫痪——你不是不想开始，而是害怕开始之后发现自己依然不够好。于是你用「随缘」提前替失败做好准备：既然我没有全力以赴，那么结果不佳也不足以证明我无能。你的精神经常抽离到很远的地方，身体在场，注意力却悬在半空；你刷着屏幕，看似在休息，实际是在逃避与自己独处时那种空旷的回声。你并不冷漠，你只是把感受调成了极低音量，因为曾经有太多时刻，投入得太深的人是你。久而久之，你连渴望都变得含糊，说不清自己究竟想要什么。',
+    weakness:'在亲密关系里，你的抽离会被伴侣体验为一种缓慢的 abandonment：不是突然消失，而是回应越来越薄、计划越来越少、解释越来越懒。你并非不爱，你只是把「维持关系」看成一件需要持续输出能量的事，而你的电量总是先耗尽在自我恢复上。当对方要求承诺，你的第一反应是身体后撤，于是关系里出现一种奇怪的僵局——你在等对方先证明安全，对方在等你先证明在乎。在职场上，你会周期性地进入「精神离职」状态：能力足够，但推进力断崖式下降。你能把事情做到六十分，却很难为最后四十分再燃烧一次。机会因此常常擦肩而过，而你用「本来也没那么想要」把失落轻轻盖住。',
+    redemption:'阴影即天赋：懒惰的底层是对过度消耗的自我保护，以及对「无效努力」的本能拒绝。把它从「我什么都做不了」转向「我只做真正重要的事」，它就变成筛选力。练习每天只完成一件可见的小事，并且完成后立刻停下来，不追加自我审判。你不需要重新变成永动机，你只需要恢复「行动不等于受伤」的信念。当静止变成选择而不是防御，你的松弛才会真正轻盈。',
+    quoteLatin:'Otium sine causa, mors est animae.',
+    quoteCn:'无由的停歇是灵魂的假寐——你不是不想走，只是忘了自己想去哪里。'
+  },
+  {
+    key:'gr', name:'贪婪', en:'GREED', roman:'V', mark:'⬡',
+    archetype:'永饥的收藏家',
+    tagline:'你以为你在积累安全感，其实你在给自己的空洞加库存。',
+    blindText:'当题目涉及「分配稀缺资源」或「是否索取更多」时，你的犹豫最长。你并不贪得无厌，你只是非常清楚「不够」的感觉有多难受。你的停顿发生在理智说「够了」与身体说「再多一点」之间——那一秒的迟疑，比任何分数都更接近真相。',
+    mask:'你的贪婪很少表现为赤裸的占有，它更像一种精细的储备本能：收藏、备份、规划、留后手。你习惯在别人还在享受当下时，先替未来囤好三种可能性。你会说这是远见，是风险意识，是对生活负责——这些都对，只是其中还混着一点无法填满的东西。你很难说清「足够」是多少，因为你的 satisfied 阈值会随拥有量同步上移：拿到一个，立刻看见下一个。你对损失的痛感远大于获得的快感，所以你更擅长守护，而不是享用。别人眼里你可靠、有条理、从不失控，但与你亲近的人会察觉，你很少真正沉浸在已经拥有的东西里——你总在检查它会不会消失。你把爱也当成一种资源来管理：分配额度、控制投入、预留退路。久而久之，你拥有了很完整的库存，却很少有彻底松手的时刻。',
+    weakness:'在亲密关系里，你倾向于用「付出账本」来衡量亲密：我做了这些，所以应当得到相应的回应。一旦对方没有按你的预期回馈，你会迅速收紧投入，而不是直接谈需求。你也可能在关系里积攒备选方案——不是出轨，而是不愿把全部情感押在一个人身上，这让你显得永远留有余地，也让对方永远无法完全靠近。在职场上，你是极擅长资源整合的人，但你的驱动力常是「怕不够」而非「想要」。这让你在机会面前出手很快，却也让你很难停下来评估代价。你会接下过多项目、囤积过多信息、保留过多退路，最后被自己积累的东西拖住脚步。',
+    redemption:'阴影即天赋：贪婪的底层是不被满足的野心与极强的资源嗅觉。把它从「怕不够」改写为「我要把已有的用出最大价值」，它就变成执行力。练习每周主动使用或赠出一件囤积的东西，感受「减少」带来的轻盈。把安全感从库存转移到能力上——你真正拥有的不是那些备选项，而是你随时可以重新开始的本事。当你不再用填满来对抗恐惧，野心才终于有了方向。',
+    quoteLatin:'Satis est quod sufficit.',
+    quoteCn:'足够，从来不是拥有更多，而是终于不再害怕失去。'
+  },
+  {
+    key:'gl', name:'暴食', en:'GLUTTONY', roman:'VI', mark:'✦',
+    archetype:'感官的沉溺者',
+    tagline:'你不是在享受，你是在用短暂的满，抵一场漫长的空。',
+    blindText:'在「限量票该给谁」与「购物车第七件相似的物件」这类题目里，你的犹豫格外绵长。你清楚地知道买下那一刻的快乐只有几分钟，却依然难以放手。这不是自制力差，而是你太熟悉那种空：东西到手之前，你几乎感觉不到自己。',
+    mask:'你的暴食未必发生在餐桌前，它更常发生在深夜的购物车、连刷六小时的短视频、反复点开的消息窗口和一段明知该结束却舍不得退出的对话里。你追求的不是某一样具体的东西，而是「被填满」的那个瞬间——当感官被愉快的信息淹没，你就暂时不必面对那个安静的自己。你很会照顾别人的感受，却不太会照顾自己的空洞；你把刺激当成自我安抚的捷径，于是每一次「就这一次」都会精确地重复。你并不缺乏品味，恰恰相反，你对体验的敏感度很高，这使得普通快乐对你来说常常不够，需要更强的剂量才能抵达同样的位置。你也会在满足之后立刻感到轻微的空虚与自责，然后再用下一次填补来覆盖这次自责。循环本身成了你最熟悉的陪伴。',
+    weakness:'在亲密关系里，你容易把「强烈的被需要感」误认成爱：对方越让你患得患失，你越觉得这段关系深刻。你可能会过量索取关注、反复确认、把每一次回应都当成情绪补给，而对方感受到的是被消耗。当关系进入平稳期，你反而会焦躁，因为平淡让你重新听见那个空。在职场上，你对即时反馈高度依赖：一个项目如果长期没有可见的回应，你会迅速失去动力，转向能立刻带来满足感的新任务。你的创造力是真的，热情也是真的，但它们像火苗，需要不断添柴。你最需要学会的，不是戒掉快乐，而是区分「我想要的快乐」与「我用来逃离自己的快乐」。',
+    redemption:'阴影即天赋：暴食的底层是极高的感受力与对生命密度的渴望。把它从「再填一点」转向「我真正想体验什么」，它就变成审美与创造力。练习在每次冲动来临前停留九十秒，问一句：我现在是想靠近快乐，还是想离开自己？你不必成为苦行者，你只需要让快乐变得可以被选择，而不是被需要。当你学会与空共处，感官才会重新变得锐利而温柔。',
+    quoteLatin:'Modus in rebus est.',
+    quoteCn:'万物皆有度——包括你用来填满自己的那些温柔。'
+  },
+  {
+    key:'lu', name:'沉沦', en:'OBSESSION', roman:'VII', mark:'☾',
+    archetype:'执念的殉道者',
+    tagline:'你不是放不下一个人，你是放不下那个为他全情投入的自己。',
+    blindText:'在「伴侣迟归」「旧物未弃」与「抹去一段心动」这类场景里，你的犹豫最明显。理智知道该止损，情感却坚持再确认一次。你的卡顿暴露了一个秘密：你并不怕失去对方，你怕失去那个愿意为爱燃烧的、看起来很深的自己。',
+    mask:'你的沉沦是一种缓慢的溶解：一开始只是多看了两眼，后来是反复回看、反复解读、反复在心里排练未说出口的话。你把执念称作深情，把失控称作投入，把边界消融称作「我们已经不分彼此」。你擅长在关系里制造强度的瞬间——深夜的长谈、突然的告白、带着痛感的靠近——因为平稳对你来说太像遗忘。你并不真的想占有谁，你想的是那种「被某件事彻底牵引」的感觉，它让你确认自己还活着、还在乎、还不是那个麻木的人。所以你常常在关系已经给出足够安全感时，仍然忍不住去找新的张力。你的边界像水，遇热就蒸发；别人的情绪很容易流进来，你的情绪也很容易漫出去。最后你常常分不清：这到底是爱，还是害怕不再有如此强烈的理由。',
+    weakness:'在亲密关系里，你的过度投入会变成一种隐性的索取：我给了这么多，你至少要证明值得。你会记住每一个细节，也要求对方记住你没说出口的期待。当对方无法匹配你的强度，你会经历一种近乎戒断的失落，并把它解读为对方不够爱。冷暴力抽离与突然的加倍靠近会在你身上交替出现，伴侣很难预测你的温度。在职场上，你容易对项目或人产生执念式投入：一旦认定，就很难接受反馈，也很难在止损信号出现时退出。你的感染力很强，但你的边界模糊会让合作变成消耗。你真正需要的不是少爱一点，而是学会在爱里保留一个属于自己的房间。',
+    redemption:'阴影即天赋：沉沦的底层是惊人的共情力与全情投入的能力。把它从「我必须融进去」转向「我可以在场，同时仍然是我」，它就变成深邃的连接力。练习在每次强烈情绪里写下一句：这是我的感受，还是对方的情绪？把边界画回来，不是减少爱，而是让爱有地方落脚。当你不必通过消失来证明深度，你才能被真正地看见。',
+    quoteLatin:'In medio stat virtus.',
+    quoteCn:'德性居于两端之间——深情亦然，边界亦然。'
+  }
+];
+
+/* ==================== 14 道道德两难场景题 ==================== */
+const QUESTIONS = [
+  {focus:'pr',q:"项目大获成功，庆功宴上上司独占了功劳并接受全桌祝贺。你会？",options:[
+    {t:"微笑举杯，散场后不动声色地把证据发给更上层",pr:3,gr:1,en:1},
+    {t:"借玩笑当场点破，让所有人知道真相",wr:3,pr:1},
+    {t:"低头喝完，回家在备忘录写「下次我会更早站出来」",sl:2,en:2,gl:1},
+    {t:"坦然接受表扬，当晚开始物色更好的去处",gr:2,pr:2,sl:1}
+  ]},
+  {focus:'en',q:"好友的新恋人，正是你曾经心动过的人。对方热情邀你聚餐。你会？",options:[
+    {t:"欣然赴约，礼貌祝福，回家删掉所有旧照片",en:3,lu:1,sl:1},
+    {t:"赴约但全程冷淡，故意提起对方旧事",wr:2,en:2,pr:1},
+    {t:"找借口推掉，之后反复刷对方的动态",lu:2,en:1,sl:2},
+    {t:"大方出席，顺便结识那个圈子里更有资源的人",pr:2,gr:2,en:1}
+  ]},
+  {focus:'lu',q:"伴侣迟归三小时，解释含糊，你发的消息一直没有回复。你会？",options:[
+    {t:"安静等着，等回来只说一句「我想听你亲口说」",pr:2,lu:1},
+    {t:"连续追问，直到对方承认或道歉才停",lu:3,wr:1},
+    {t:"直接关门睡觉，明天再说",sl:2,wr:2},
+    {t:"翻看社交动态，把疑点一条条记下来",gr:2,en:1,lu:1,wr:1}
+  ]},
+  {focus:'sl',q:"团队加班到深夜，你负责的部分已完成，整体还差两小时。你会？",options:[
+    {t:"留下来陪着，顺手把流程优化建议写完",gr:2,pr:1},
+    {t:"打卡下班，明天再说",sl:3,gl:1},
+    {t:"人留在工位，心已经下班，刷了两小时手机",sl:2,gl:2},
+    {t:"接手别人未完成的部分，次日要求署名为联合负责人",pr:3,gr:1}
+  ]},
+  {focus:'gl',q:"你手里有一张限量演出票，朋友和同事都想要。你会？",options:[
+    {t:"留给自己，这是辛苦应得的",gl:3,pr:1},
+    {t:"给最可能回报你人情的人",gr:3,pr:1},
+    {t:"给许久未见的老友，哪怕错过行业酒会",lu:2,sl:1,gl:1},
+    {t:"谁都不给，捐出去换一个好名声",pr:3,sl:1}
+  ]},
+  {focus:'gr',q:"深夜独处，你又一次打开购物车，里面是第七件类似的物件。你会？",options:[
+    {t:"立刻下单，付款那一刻短暂地安心",gl:3,gr:1},
+    {t:"关掉页面，但收藏夹里又多了两件",gr:2,sl:1,lu:1},
+    {t:"一件件对比参数，直到凌晨三点仍没决定",sl:2,gr:1,wr:1},
+    {t:"全部清空，告诉自己「我不需要被东西填满」",pr:3,gl:1}
+  ]},
+  {focus:'pr',q:"你被当众质疑专业判断，在场二十多人。你会？",options:[
+    {t:"逐条反驳，用数据和逻辑压回去",pr:3,wr:1},
+    {t:"淡淡一笑，会后写一份报告直接发给决策层",pr:2,gr:1,sl:1},
+    {t:"沉默，耳朵发烫，之后反复回放那一幕",wr:2,en:1,lu:1},
+    {t:"承认疏忽，但心里已经把质疑者划出圈子",sl:2,wr:1,pr:1}
+  ]},
+  {focus:'en',q:"同事升职比你快，理由是你「不够有攻击性」。你会？",options:[
+    {t:"复盘每一次退让，列出一份反击清单",en:2,wr:2,gr:1},
+    {t:"恭喜对方，同时默默接下最难的项目",pr:2,gr:2},
+    {t:"表面祝福，朋友圈发了一条含义不明的文字",en:2,sl:1,pr:1},
+    {t:"减少社交，把精力全部投向副业",sl:2,gr:2}
+  ]},
+  {focus:'gr',q:"关系里对方提出「各退一步」，而你觉得自己在让步上一直更多。你会？",options:[
+    {t:"把过去的付出逐条列出，要求重新分配",gr:2,pr:2,wr:1},
+    {t:"同意退让，但从此收回情感投入",sl:2,wr:2,lu:1},
+    {t:"先答应，随后在别处寻找补偿性的满足",gl:2,lu:2,sl:1},
+    {t:"直接谈条件，谈不拢就结束",pr:3,wr:1}
+  ]},
+  {focus:'wr',q:"你看到陌生人在公开场合被羞辱，周围无人发声。你会？",options:[
+    {t:"立刻出面制止，哪怕会得罪人",wr:3,pr:1},
+    {t:"记下对方样貌，事后私信一句「我看见了」",sl:1,lu:1,pr:1},
+    {t:"转身离开，但整晚都在想自己是否该留下",sl:2,en:1,wr:1},
+    {t:"录像存证，交给更权威的机构处理",gr:2,pr:2,sl:1}
+  ]},
+  {focus:'sl',q:"长期压抑后，你终于有三天完全无人打扰的假期。你会？",options:[
+    {t:"日程排满：展览、旅行、深夜食堂",gl:3,gr:1},
+    {t:"什么也不做，睡到自然醒，不看任何消息",sl:3,gl:1},
+    {t:"整理房间、复盘关系、写下一季计划",pr:2,gr:2,sl:1},
+    {t:"约上最久没见的人，聊到天亮",lu:2,gl:2}
+  ]},
+  {focus:'lu',q:"你发现伴侣对前任的旧物仍保留着，且从未主动提及。你会？",options:[
+    {t:"直接要求处理掉，否则无法继续",wr:2,lu:2,pr:1},
+    {t:"不动声色地观察、试探、比较",en:2,lu:2,gr:1},
+    {t:"假装不在意，转而加倍投入工作",sl:2,pr:2,gr:1},
+    {t:"摊开谈一次，然后决定是否留下",pr:2,sl:1,lu:1}
+  ]},
+  {focus:'gl',q:"年末复盘，你完成了全部目标，却一点也不快乐。你会？",options:[
+    {t:"设定更高的目标，用新的胜利覆盖空虚",pr:2,gr:2,gl:1},
+    {t:"停下来，给自己一段没有目的的空白",sl:2,gl:1},
+    {t:"找人倾诉，把情绪外化出去",lu:1,gl:2,en:1},
+    {t:"把成果展示给特定的人看，等待回应",pr:3,en:1,lu:1}
+  ]},
+  {focus:'en',q:"如果此刻可以抹去一段记忆，你会选择？",options:[
+    {t:"抹去被羞辱的那次，它仍在影响你",wr:2,lu:1,sl:1},
+    {t:"抹去某次心动，它让你失控",lu:3,pr:1},
+    {t:"什么都不抹，痛苦也是自己的资产",pr:3,gr:1},
+    {t:"抹去所有比较，重新开始",en:3,sl:1,gl:1}
+  ]}
+];
+
+/* ==================== 状态与工具 ==================== */
+let ANSWERS=[], TIMES=[], RESULT=null, locked=false, qStart=0;
+const $ = id=>document.getElementById(id);
+function store(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}
+function read(k){try{return sessionStorage.getItem(k);}catch(e){return null;}}
+function pad(n){return String(n).padStart(2,"0");}
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active"); window.scrollTo(0,0);
+}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+/* ==================== 门禁 ==================== */
+function tryUnlock(){
+  if(locked) return;
+  const val=$("pwdInput").value.trim();
+  if(VALID_PASSWORDS.indexOf(val)>-1){
+    store(SESSION_KEY,"1"); showScreen("quiz"); renderQuestion();
+  }else{
+    const inp=$("pwdInput");
+    inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake");
+    $("pwdMsg").classList.add("show");
+    setTimeout(()=>$("pwdMsg").classList.remove("show"),2800);
+  }
+}
+$("pwdBtn").addEventListener("click",tryUnlock);
+$("pwdInput").addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock();});
+$("pwdInput").addEventListener("input",()=>$("pwdMsg").classList.remove("show"));
+
+/* ==================== 答题 + 犹豫度捕捉 ==================== */
+function renderQuestion(){
+  const idx=ANSWERS.length;
+  if(idx>=QUESTIONS.length){finishQuiz();return;}
+  qStart=performance.now();
+  store(ANSWERS_KEY,JSON.stringify(ANSWERS));
+  store(TIMES_KEY,JSON.stringify(TIMES));
+  $("curNum").textContent=pad(idx+1);
+  $("progressFill").style.width=((idx+1)/QUESTIONS.length*100)+"%";
+  $("backBtn").disabled=(idx===0);
+  const item=QUESTIONS[idx], focusSin=SINS.find(s=>s.key===item.focus);
+  const letters=["A","B","C","D"];
+  $("qBody").innerHTML=
+    '<div class="q-focus">✦ 情境 '+pad(idx+1)+' · '+focusSin.name+'面</div>' +
+    '<div class="q-index">DILEMMA '+pad(idx+1)+'</div>'+
+    '<h2 class="q-text">'+item.q+'</h2>'+
+    item.options.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="letter">'+letters[i]+'</span><span>'+o.t+'</span></button>').join("");
+  $("qBody").style.animation="none"; void $("qBody").offsetWidth; $("qBody").style.animation="";
+  Array.prototype.forEach.call($("qBody").querySelectorAll(".opt"),btn=>{
+    btn.addEventListener("click",()=>{
+      if(locked) return;
+      locked=true;
+      const oi=+btn.dataset.i;
+      TIMES[idx]=Math.round(performance.now()-qStart);
+      btn.classList.add("selected");
+      ANSWERS.push(oi);
+      store(ANSWERS_KEY,JSON.stringify(ANSWERS));
+      store(TIMES_KEY,JSON.stringify(TIMES));
+      setTimeout(()=>{locked=false;renderQuestion();},330);
+    });
+  });
+}
+$("backBtn").addEventListener("click",()=>{
+  if(locked||ANSWERS.length===0)return;
+  ANSWERS.pop(); TIMES.pop();
+  store(ANSWERS_KEY,JSON.stringify(ANSWERS)); store(TIMES_KEY,JSON.stringify(TIMES));
+  renderQuestion();
+});
+
+/* ==================== 七维计分引擎 ==================== */
+function computeFrom(ans,times){
+  const raw={pr:0,en:0,wr:0,sl:0,gr:0,gl:0,lu:0};
+  ans.forEach((oi,qi)=>{
+    const o=QUESTIONS[qi] && QUESTIONS[qi].options[oi];
+    if(!o)return;
+    Object.keys(raw).forEach(k=>{raw[k]+=(o[k]||0);});
+  });
+  // 每个维度按「14 题中该维度理论最高总分」独立归一到 0–100
+  const maxPossible={pr:0,en:0,wr:0,sl:0,gr:0,gl:0,lu:0};
+  QUESTIONS.forEach(q=>{
+    Object.keys(maxPossible).forEach(k=>{
+      maxPossible[k]+=Math.max.apply(null,q.options.map(o=>o[k]||0));
+    });
+  });
+  const scores={};
+  Object.keys(raw).forEach(k=>{scores[k]=Math.round(clamp(raw[k]/Math.max(1,maxPossible[k])*100,0,100));});
+
+  const sorted=SINS.slice().sort((a,b)=>scores[b.key]-scores[a.key]);
+  const primary=sorted[0], secondary=sorted[1];
+
+  let blindIdx=0, blindMs=0;
+  times.forEach((t,i)=>{if(typeof t==="number"&&t>blindMs){blindMs=t;blindIdx=i;}});
+  const blindSin=SINS.find(s=>s.key===QUESTIONS[blindIdx].focus)||primary;
+
+  const topScore=scores[primary.key];
+  const meanScore=Object.values(scores).reduce((s,v)=>s+v,0)/7;
+  const hesitation=clamp(blindMs/12000,0,1);
+  let restraint=Math.round(62+hesitation*16-(topScore-meanScore)*0.8);
+  restraint=clamp(restraint,18,86);
+  const descent=100-restraint;
+
+  return {scores,primary,secondary,blindIdx,blindMs,blindSin,restraint,descent,answers:ans.slice(),times:times.slice()};
+}
+
+/* ==================== 3 秒仪式感加载 ==================== */
+function finishQuiz(){
+  store(RESULT_KEY,JSON.stringify({a:ANSWERS,t:TIMES}));
+  showScreen("loading");
+  RESULT=computeFrom(ANSWERS,TIMES);
+  const steps=[
+    "正在提取你的防御性应答模式…",
+    "正在解析七维欲望权重分布…",
+    "正在比对 3,206 份道德决策样本…",
+    "正在校准犹豫时长与真实偏好偏差…",
+    "阴影图谱即将显形，请勿移开视线…"
+  ];
+  $("loadStep").textContent=steps[0];
+  $("loadFill").style.width="0"; void $("loadFill").offsetWidth; $("loadFill").style.width="100%";
+  let pct=0;
+  const timer=setInterval(()=>{pct=Math.min(100,pct+3);$("loadPct").textContent=pad(pct)+"%";},90);
+  steps.forEach((s,i)=>{
+    if(i===0)return;
+    setTimeout(()=>{
+      const el=$("loadStep"); el.style.opacity="0";
+      setTimeout(()=>{el.textContent=s;el.style.opacity="1";},150);
+    },i*600);
+  });
+  setTimeout(()=>{
+    clearInterval(timer); $("loadPct").textContent="100%";
+    showScreen("report"); renderReport();
+  },3000);
+}
+
+/* ==================== SVG 七芒星雷达图 ==================== */
+function radarSVG(scores){
+  const cx=180,cy=170,R=98,n=7;
+  const pt=(i,r)=>{
+    const a=(-90+i*360/n)*Math.PI/180;
+    return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];
+  };
+  const poly=(r)=>SINS.map((s,i)=>pt(i,r).map(v=>v.toFixed(1)).join(",")).join(" ");
+  const grid=[20,40,60,80,100].map(lv=>
+    '<polygon points="'+poly(R*lv/100)+'" fill="none" stroke="rgba(197,160,89,'+(lv===100?0.4:0.16)+')" stroke-width="1"/>'
+  ).join("");
+  const spokes=SINS.map((s,i)=>{
+    const p=pt(i,R);
+    return '<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'" stroke="rgba(197,160,89,.18)" stroke-width="1"/>';
+  }).join("");
+  const data=SINS.map((s,i)=>pt(i,R*clamp(scores[s.key],0,100)/100).map(v=>v.toFixed(1)).join(",")).join(" ");
+  const dots=SINS.map((s,i)=>{
+    const p=pt(i,R*clamp(scores[s.key],0,100)/100);
+    return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.5" fill="#D4AF37" stroke="#0D0B10" stroke-width="1"/>';
+  }).join("");
+  const labels=SINS.map((s,i)=>{
+    const a=(-90+i*360/n)*Math.PI/180;
+    const lx=cx+Math.cos(a)*(R+34), ly=cy+Math.sin(a)*(R+28);
+    const anchor=Math.cos(a)>0.25?"start":Math.cos(a)<-0.25?"end":"middle";
+    return '<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="'+anchor+'" fill="#EAE4D7" font-size="12" font-family="Noto Serif SC,Songti SC,serif">'+s.name+'</text>'+
+           '<text x="'+lx.toFixed(1)+'" y="'+(ly+15).toFixed(1)+'" text-anchor="'+anchor+'" fill="#D4AF37" font-size="11" font-family="Noto Serif SC,serif">'+scores[s.key]+'%</text>';
+  }).join("");
+  return '<svg viewBox="0 0 360 340" role="img" aria-label="七维欲望雷达图">'+
+    '<defs><filter id="glow" x="-40%" y="-40%" width="180%" height="180%">'+
+    '<feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
+    grid+spokes+
+    '<polygon points="'+data+'" fill="rgba(158,42,59,.28)" stroke="#D4AF37" stroke-width="2" filter="url(#glow)"/>'+
+    dots+labels+'</svg>';
+}
+
+/* ==================== 报告渲染 ==================== */
+function renderReport(){
+  if(!RESULT) RESULT=computeFrom(ANSWERS,TIMES);
+  const r=RESULT, p=r.primary, s=r.secondary;
+  const blindQ=QUESTIONS[r.blindIdx];
+  const sec=(r.blindMs/1000).toFixed(1);
+  $("report").innerHTML=
+    '<div class="seal-head">'+
+      '<div class="seal-roman">'+p.roman+' · '+p.en+'</div>'+
+      '<div class="seal-stamp"><span>'+p.mark+'</span></div>'+
+      '<div class="seal-eyebrow">核心主罪原型</div>'+
+      '<h2 class="seal-name">'+p.name+' · '+p.archetype+'</h2>'+
+      '<div class="seal-en">THE SHADOW ARCHETYPE</div>'+
+      '<p class="seal-tagline">「'+p.tagline+'」</p>'+
+      '<div class="sub-sin">潜藏暗面：'+s.name+' · '+s.archetype+'</div>'+
+      '<div class="balance">'+
+        '<div class="balance-row"><span>理智克制指数</span><span class="balance-track"><i class="balance-fill restrain" data-w="'+r.restraint+'"></i></span><b>'+r.restraint+'%</b></div>'+
+        '<div class="balance-row"><span>欲望堕落指数</span><span class="balance-track"><i class="balance-fill descent" data-w="'+r.descent+'"></i></span><b>'+r.descent+'%</b></div>'+
+      '</div>'+
+    '</div>'+
+    '<section class="card"><div class="sec-head"><span>01</span><h3>七维欲望暗黑雷达图</h3></div><div class="radar-wrap">'+radarSVG(r.scores)+'</div></section>'+
+    '<section class="card"><div class="sec-head"><span>02</span><h3>测谎仪揭秘 · 最犹豫的一瞬</h3></div>'+
+      '<div class="lie-top"><span class="lie-badge">HESITATION TRACKER</span><span class="lie-time">停留 '+sec+' 秒</span></div>'+
+      '<div class="lie-question">'+blindQ.q+'</div>'+
+      '<div class="lie-sin">对应暗面：'+r.blindSin.name+' · '+r.blindSin.en+'</div>'+
+      '<p>'+r.blindSin.blindText+'</p></section>'+
+    '<section class="card"><div class="sec-head"><span>03</span><h3>阴影人格深度剖析</h3></div><p>'+p.mask+'</p></section>'+
+    '<section class="card"><div class="sec-head"><span>04</span><h3>亲密关系与职场中的致命弱点</h3></div><p>'+p.weakness+'</p></section>'+
+    '<section class="card"><div class="sec-head"><span>05</span><h3>高阶救赎法则与能量转化指南</h3></div><p>'+p.redemption+'</p></section>'+
+    '<div class="quote-card"><div class="quote-latin serif">'+p.quoteLatin+'</div><p class="quote-cn">'+p.quoteCn+'</p></div>'+
+    '<div class="actions">'+
+      '<button id="makePoster" class="btn-primary">铸造我的灵魂罪状海报</button>'+
+      '<button id="restart" class="btn-ghost">重置测评</button>'+
+    '</div>'+
+    '<div class="disclaimer">本报告依据荣格阴影理论、精神分析与道德决策模型生成，属于自我觉察的趣味参考，不构成心理诊断或价值评判。</div>';
+  setTimeout(()=>{
+    Array.prototype.forEach.call($("report").querySelectorAll(".balance-fill"),el=>{el.style.width=el.dataset.w+"%";});
+  },140);
+  $("makePoster").addEventListener("click",generatePoster);
+  $("restart").addEventListener("click",()=>{
+    ANSWERS=[];TIMES=[];RESULT=null;
+    store(ANSWERS_KEY,"[]");store(TIMES_KEY,"[]");
+    try{sessionStorage.removeItem(RESULT_KEY);}catch(e){}
+    showScreen("quiz");renderQuestion();
+  });
+}
+
+/* ==================== Canvas 暗黑塔罗海报 ==================== */
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function wrapLines(ctx,text,maxWidth,maxLines){
+  const chars=Array.from(text);let lines=[],cur="";
+  for(const ch of chars){
+    const test=cur+ch;
+    if(ctx.measureText(test).width>maxWidth&&cur){lines.push(cur);cur=ch;}else cur=test;
+  }
+  if(cur)lines.push(cur);
+  if(lines.length>maxLines){
+    lines=lines.slice(0,maxLines);
+    let last=lines[maxLines-1];
+    while(last.length>1&&ctx.measureText(last+"…").width>maxWidth)last=last.slice(0,-1);
+    lines[maxLines-1]=last+"…";
+  }
+  return lines;
+}
+async function generatePoster(){
+  if(!RESULT)return;
+  const btn=$("makePoster");
+  if(btn){btn.textContent="正在铸造封印…";btn.disabled=true;}
+  try{
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    const r=RESULT,p=r.primary,s=r.secondary;
+    const c=document.createElement("canvas");c.width=900;c.height=1600;
+    const ctx=c.getContext("2d");ctx.textBaseline="top";
+
+    ctx.fillStyle="#0D0B10";ctx.fillRect(0,0,900,1600);
+    let g=ctx.createRadialGradient(120,90,10,120,90,620);
+    g.addColorStop(0,"rgba(158,42,59,.34)");g.addColorStop(1,"rgba(158,42,59,0)");
+    ctx.fillStyle=g;ctx.fillRect(0,0,900,900);
+    g=ctx.createRadialGradient(830,1450,10,830,1450,700);
+    g.addColorStop(0,"rgba(73,38,88,.38)");g.addColorStop(1,"rgba(73,38,88,0)");
+    ctx.fillStyle=g;ctx.fillRect(0,860,900,740);
+
+    ctx.strokeStyle="rgba(212,175,55,.8)";ctx.lineWidth=2;roundRect(ctx,30,30,840,1540,8);ctx.stroke();
+    ctx.strokeStyle="rgba(197,160,89,.28)";ctx.lineWidth=1;roundRect(ctx,43,43,814,1514,5);ctx.stroke();
+    for(const [x,y] of [[60,60],[840,60],[60,1540],[840,1540]]){
+      ctx.fillStyle="rgba(212,175,55,.7)";ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
+    }
+
+    let y=88;
+    ctx.textAlign="center";ctx.fillStyle="#D4AF37";ctx.font='58px "Noto Serif SC","Songti SC",serif';
+    ctx.fillText(p.roman,450,y);
+    y+=66;
+    ctx.fillStyle="rgba(197,160,89,.7)";ctx.font='22px "Noto Serif SC","Songti SC",serif';
+    ctx.fillText("✦  ✦  ✦",450,y);
+    y+=46;
+    ctx.fillStyle="#A79C93";ctx.font='20px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText("SHADOW DECODE · SELF ARCHETYPE",450,y);
+
+    y+=56;
+    ctx.fillStyle="#EAE4D7";ctx.font='600 66px "Noto Serif SC","Songti SC",serif';
+    ctx.fillText("灵 魂 罪 状",450,y);
+    y+=96;
+    ctx.fillStyle="#D4AF37";ctx.font='600 84px "Noto Serif SC","Songti SC",serif';
+    const nameLines=wrapLines(ctx,p.name+" · "+p.archetype,760,2);
+    nameLines.forEach(line=>{ctx.fillText(line,450,y);y+=98;});
+    y+=10;
+    ctx.fillStyle="rgba(212,175,55,.72)";ctx.font='22px "Noto Serif SC","Songti SC",serif';
+    ctx.fillText(p.en+"  /  "+p.roman,450,y);
+
+    y+=62;
+    // 缩略雷达图
+    const cx=450,cy=y+170,R=150,n=7;
+    const pt=(i,rad)=>{const a=(-90+i*360/n)*Math.PI/180;return [cx+Math.cos(a)*rad,cy+Math.sin(a)*rad];};
+    [0.25,0.5,0.75,1].forEach(lv=>{
+      ctx.strokeStyle="rgba(197,160,89,"+(lv===1?0.45:0.18)+")";ctx.lineWidth=1;
+      ctx.beginPath();
+      SINS.forEach((s,i)=>{const q=pt(i,R*lv);i===0?ctx.moveTo(q[0],q[1]):ctx.lineTo(q[0],q[1]);});
+      ctx.closePath();ctx.stroke();
+    });
+    SINS.forEach((s,i)=>{const q=pt(i,R);ctx.strokeStyle="rgba(197,160,89,.16)";ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(q[0],q[1]);ctx.stroke();});
+    ctx.beginPath();
+    SINS.forEach((s,i)=>{const q=pt(i,R*clamp(r.scores[s.key],0,100)/100);i===0?ctx.moveTo(q[0],q[1]):ctx.lineTo(q[0],q[1]);});
+    ctx.closePath();ctx.fillStyle="rgba(158,42,59,.34)";ctx.fill();
+    ctx.shadowColor="rgba(212,175,55,.8)";ctx.shadowBlur=14;ctx.strokeStyle="#D4AF37";ctx.lineWidth=2;ctx.stroke();ctx.shadowBlur=0;
+    ctx.font='19px "Noto Serif SC","Songti SC",serif';
+    SINS.forEach((s,i)=>{
+      const q=pt(i,R*clamp(r.scores[s.key],0,100)/100);
+      ctx.fillStyle="#D4AF37";ctx.beginPath();ctx.arc(q[0],q[1],4,0,Math.PI*2);ctx.fill();
+    });
+    y+=350;
+
+    ctx.textAlign="center";
+    ctx.fillStyle="#D9656F";ctx.font='24px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText("潜藏暗面  ·  "+s.name+" "+s.archetype,450,y);
+    y+=52;
+
+    [["理智克制",r.restraint,"#D4AF37"],["欲望堕落",r.descent,"#9E2A3B"]].forEach(row=>{
+      ctx.textAlign="left";ctx.fillStyle="#EAE4D7";ctx.font='24px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillText(row[0],96,y+3);
+      ctx.fillStyle="rgba(197,160,89,.16)";roundRect(ctx,240,y,530,16,8);ctx.fill();
+      ctx.fillStyle=row[2];roundRect(ctx,240,y,530*row[1]/100,16,8);ctx.fill();
+      ctx.textAlign="right";ctx.fillStyle="#D4AF37";ctx.font='24px "Noto Serif SC","Songti SC",serif';
+      ctx.fillText(row[1]+"%",806,y+3);
+      y+=52;
+    });
+
+    y+=22;
+    ctx.fillStyle="rgba(24,20,30,.86)";roundRect(ctx,76,y,748,196,12);ctx.fill();
+    ctx.strokeStyle="rgba(197,160,89,.5)";ctx.lineWidth=1;roundRect(ctx,76,y,748,196,12);ctx.stroke();
+    ctx.textAlign="center";ctx.fillStyle="rgba(212,175,55,.8)";ctx.font='20px "Noto Serif SC","Songti SC",serif';
+    ctx.fillText(p.quoteLatin,450,y+26);
+    ctx.fillStyle="#EAE4D7";ctx.font='500 30px "Noto Serif SC","Songti SC",serif';
+    const qLines=wrapLines(ctx,p.quoteCn,660,3);
+    let qy=y+70;
+    qLines.forEach(line=>{ctx.fillText(line,450,qy);qy+=44;});
+
+    y+=232;
+    ctx.fillStyle="#D4AF37";ctx.font='600 32px "Noto Serif SC","Songti SC",serif';
+    ctx.fillText("长按保存图片 · 解锁你的潜意识七宗罪",450,y);
+    y+=48;
+    ctx.fillStyle="rgba(167,156,147,.75)";ctx.font='19px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText("基于荣格阴影理论与道德两难模型 · 自我觉察参考",450,y);
+
+    const url=c.toDataURL("image/png");
+    $("posterImg").src=url;$("posterDownload").href=url;
+    $("posterModal").classList.add("show");
+  }catch(err){
+    alert("海报铸造失败，请重试："+err.message);
+  }finally{
+    if(btn){btn.textContent="铸造我的灵魂罪状海报";btn.disabled=false;}
+  }
+}
+$("posterClose").addEventListener("click",()=>$("posterModal").classList.remove("show"));
+$("posterModal").addEventListener("click",e=>{if(e.target===$("posterModal"))$("posterModal").classList.remove("show");});
+
+/* ==================== 实时人数微动效 ==================== */
+(function liveCounter(){
+  let n=24819;
+  setInterval(()=>{
+    n+=Math.floor(Math.random()*3);
+    $("liveCount").textContent=n.toLocaleString("en-US");
+  },4200);
+})();
+
+/* ==================== 启动 / 会话恢复 ==================== */
+(function boot(){
+  if(read(SESSION_KEY)==="1"){
+    const saved=read(RESULT_KEY);
+    if(saved){
+      try{
+        const o=JSON.parse(saved);
+        if(Array.isArray(o.a)&&o.a.length===QUESTIONS.length){
+          ANSWERS=o.a;TIMES=Array.isArray(o.t)?o.t:[];
+          RESULT=computeFrom(ANSWERS,TIMES);showScreen("report");renderReport();return;
+        }
+      }catch(e){}
+    }
+    try{
+      const a=JSON.parse(read(ANSWERS_KEY)||"[]"),t=JSON.parse(read(TIMES_KEY)||"[]");
+      ANSWERS=Array.isArray(a)?a:[];TIMES=Array.isArray(t)?t:[];
+    }catch(e){ANSWERS=[];TIMES=[];}
+    showScreen("quiz");renderQuestion();
+  }
+})();
+</script>
+</body>
+</html>
